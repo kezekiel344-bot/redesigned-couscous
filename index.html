@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Friendship Letter — Magical</title>
+<style>
+    :root{
+        --accent1:#8a2be2;
+        --accent2:#6a5acd;
+        --glow:#a98cff;
+        --card-bg: rgba(255,255,255,0.03);
+        --text:#ece9ff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: radial-gradient(ellipse at bottom, #05021a 0%, #0c0b1f 40%, #0b0520 100%);
+        color:var(--text);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:24px;
+        overflow:hidden;
+    }
+
+    /* starfield */
+    .stars, .stars2, .stars3{
+        position:fixed; inset:0; background-repeat:repeat; pointer-events:none; z-index:0;
+    }
+    .stars{
+        background-image: radial-gradient(#ffffff 0.8px, transparent 0.9px);
+        background-size: 40px 40px; opacity:0.45; filter: blur(0.4px);
+    }
+    .stars2{
+        background-image: radial-gradient(#fff5 0.9px, transparent 1px);
+        background-size: 80px 80px; opacity:0.32; animation: drift 60s linear infinite;
+    }
+    .stars3{
+        background-image: radial-gradient(#fff2 0.7px, transparent 0.9px);
+        background-size:120px 120px; opacity:0.22; animation: drift 100s linear infinite reverse;
+    }
+    @keyframes drift { from{ transform: translateY(0)} to{ transform: translateY(-200px)} }
+
+    /* main card */
+    .container{
+        width:100%;
+        max-width:1100px;
+        height:88vh;
+        background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+        border-radius:18px;
+        box-shadow: 0 18px 60px rgba(4,3,18,0.7);
+        padding:22px;
+        backdrop-filter: blur(8px);
+        position:relative;
+        z-index:2;
+        display:flex;
+        flex-direction:column;
+        gap:14px;
+        border:1px solid rgba(255,255,255,0.03);
+    }
+
+    header{ text-align:center; margin-bottom:4px }
+    header h1{ color:var(--glow); margin:0; font-size:1.6rem; text-shadow:0 0 14px rgba(169,140,255,0.25) }
+    header p{ color:#cfc6ff; margin:6px 0 0; font-size:0.95rem }
+
+    .main {
+        flex:1;
+        display:grid;
+        grid-template-columns: 380px 1fr;
+        gap:18px;
+        align-items:start;
+    }
+
+    /* left inputs */
+    .card{
+        background: var(--card-bg);
+        border-radius:12px;
+        padding:16px;
+        border:1px solid rgba(255,255,255,0.03);
+        height:100%;
+        overflow:auto;
+    }
+
+    label{display:block; font-weight:700; color:#e6ddff; margin-bottom:6px; font-size:0.94rem}
+    input[type="text"], input[type="tel"], textarea, select{
+        width:100%;
+        padding:10px 12px;
+        border-radius:10px;
+        border:1px solid rgba(255,255,255,0.06);
+        background:linear-gradient(180deg, rgba(0,0,0,0.22), rgba(255,255,255,0.01));
+        color:#fff;
+        outline:none;
+        font-size:0.95rem;
+    }
+    input::placeholder, textarea::placeholder{ color: #bdb7ff; opacity:0.7 }
+
+    .small { font-size:0.85rem; color:#d8cffc; margin-top:8px }
+
+    .btn{
+        background: linear-gradient(90deg,var(--accent1),var(--accent2));
+        color:white; border:none; padding:9px 12px; border-radius:999px;
+        cursor:pointer; font-weight:700; box-shadow: 0 8px 24px rgba(106,90,205,0.18);
+    }
+
+    .row { display:flex; gap:8px; align-items:center; margin-top:12px }
+
+    .link-output{
+        margin-top:14px; background: rgba(255,255,255,0.02);
+        padding:10px; border-radius:10px; border:1px dashed rgba(255,255,255,0.03);
+        color:#dcd6ff; font-size:0.92rem; word-break:break-all;
+    }
+
+    /* right: video + letter */
+    .stage{
+        display:flex; flex-direction:column; gap:12px; height:100%;
+    }
+
+    .video-wrap{
+        background:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(255,255,255,0.02));
+        border-radius:12px; padding:6px; display:flex; align-items:center; justify-content:center;
+        min-height:220px; max-height:44%;
+        border:1px solid rgba(255,255,255,0.03);
+    }
+
+    iframe.youtube {
+        width:100%; height:100%; border-radius:10px; border:0;
+    }
+
+    .letter-panel{
+        background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        border-radius:12px; padding:18px; overflow:auto; flex:1;
+        color:#eee; font-size:1rem; line-height:1.6; border-left:4px solid rgba(169,140,255,0.25);
+    }
+
+    .letter-title { color:var(--glow); font-size:1.1rem; margin-bottom:6px }
+    .controls { display:flex; gap:8px; align-items:center; margin-top:8px }
+
+    .reply-btn {
+        background: linear-gradient(90deg,#00c853,#00796b);
+        color:white; border:none; padding:9px 12px; border-radius:999px; font-weight:800;
+        box-shadow: 0 10px 30px rgba(0,200,83,0.18); cursor:pointer;
+    }
+
+    footer{ color:#bfb7ff; font-weight:600; text-align:center; font-size:0.9rem; margin-top:6px }
+
+    /* sparkle cursor trail */
+    .sparkle { position:fixed; width:10px; height:10px; border-radius:50%; pointer-events:none; z-index:3;
+        mix-blend-mode: screen; transform: translate(-50%, -50%) scale(1); opacity:0.9;
+        box-shadow: 0 0 8px rgba(169,140,255,0.9), 0 0 18px rgba(106,90,205,0.6);
+        animation: sparkleFade 800ms linear forwards; }
+    @keyframes sparkleFade { 0% { opacity:1; transform: translate(-50%, -50%) scale(1.2) } 100% { opacity:0; transform: translate(-50%, -50%) scale(0.2) } }
+
+    /* responsive */
+    @media (max-width:1000px){
+        .main { grid-template-columns: 1fr; }
+        .video-wrap { max-height:300px }
+        .container{ height:100vh; padding:12px; }
+    }
+</style>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="stars2"></div>
+    <div class="stars3"></div>
+
+    <div class="container" role="main" aria-label="Friendship Letter Generator">
+        <header>
+            <h1>Friendship Letter — Magical Mode</h1>
+            <p>Make a warm, glowing message for a friend. Sender chooses autoplay or not. Share link → they open → reply on WhatsApp.</p>
+        </header>
+
+        <div class="main" role="region" aria-label="Editor and Preview">
+            <!-- LEFT: inputs -->
+            <div class="card" aria-hidden="false">
+                <label for="senderName">Your Name</label>
+                <input id="senderName" type="text" placeholder="e.g. Ebenezer" />
+
+                <label for="receiverName" style="margin-top:12px">Friend's Name</label>
+                <input id="receiverName" type="text" placeholder="e.g. Grace" />
+
+                <label for="whatsappNumber" style="margin-top:12px">Your WhatsApp Number (for replies)</label>
+                <input id="whatsappNumber" type="tel" placeholder="e.g. +254712345678 (include country code)" />
+
+                <label for="youtubeLink" style="margin-top:12px">YouTube link (optional)</label>
+                <input id="youtubeLink" type="text" placeholder="https://www.youtube.com/watch?v=VIDEO_ID or youtu.be/ID" />
+
+                <div class="small" style="margin-top:10px">
+                    <label style="font-weight:700; margin-bottom:6px; display:block;">Auto-play on open?</label>
+                    <select id="autoplayChoice" style="width:100%; padding:8px; border-radius:8px;">
+                        <option value="1">Yes — play automatically (sender chooses)</option>
+                        <option value="0">No — let them press play</option>
+                    </select>
+                    <div style="margin-top:8px; color:#d8cffc; font-size:0.86rem">
+                        Note: browsers sometimes block autoplay with sound; we'll request autoplay. If it is blocked the user will need to press play.
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top:14px">
+                    <button id="generateBtn" class="btn">Generate Link</button>
+                    <button id="previewBtn" class="btn" style="background:linear-gradient(90deg,#4a148c,#7e57c2)">Preview (local)</button>
+                </div>
+
+                <div class="link-output" id="linkOutput" style="display:none; margin-top:12px;">
+                    <div><strong>Shareable link:</strong></div>
+                    <div id="linkText" style="margin-top:8px;"></div>
+                    <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                        <button id="copyBtn" class="btn" style="background:linear-gradient(90deg,#00bcd4,#0097a7)">Copy Link</button>
+                        <button id="openLinkBtn" class="btn" style="background:linear-gradient(90deg,#ffb74d,#ff8a65)">Open Link</button>
+                        <button id="shareWhatsappBtn" class="btn" style="background:linear-gradient(90deg,#25D366,#128C7E)">Share on WhatsApp</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: video + letter -->
+            <div class="stage">
+                <div class="video-wrap" id="videoWrap" aria-hidden="true" style="display:none;">
+                    <!-- iframe inserted here -->
+                </div>
+
+                <div class="letter-panel" id="letterPanel" tabindex="0" aria-label="Generated friendship letter">
+                    <div class="letter-title" id="letterTitle">From — to —</div>
+                    <div id="letterContent" style="white-space:pre-wrap; color:#eee;">Generated letter will appear here.</div>
+                    <div class="controls">
+                        <button id="backBtn" class="btn" style="background:linear-gradient(90deg,#9e69ff,#7a4fff)">Create Another</button>
+                        <button id="replyBtn" class="reply-btn" style="display:none">💬 Reply on WhatsApp</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>Made with ✨ by Everyone — share kindness</footer>
+    </div>
+
+<script>
+/* -------------------------
+   Helpers
+   ------------------------- */
+function defaultOr(value, fallback){
+    return (value === null || value === undefined || String(value).trim() === "") ? fallback : value;
+}
+function normalizeWhatsAppNumber(raw){
+    if(!raw) return "";
+    const digits = raw.replace(/\D+/g,'');
+    return digits; // e.g. 2547...
+}
+function extractYouTubeID(url){
+    if(!url) return "";
+    try {
+        url = url.trim();
+        // common patterns
+        const ytRegexes = [
+            /(?:youtu\.be\/)([A-Za-z0-9_-]{6,})/,
+            /[?&]v=([A-Za-z0-9_-]{6,})/,
+            /\/embed\/([A-Za-z0-9_-]{6,})/,
+            /\/v\/([A-Za-z0-9_-]{6,})/
+        ];
+        for(const r of ytRegexes){
+            const m = url.match(r);
+            if(m && m[1]) return m[1];
+        }
+        // fallback: if url looks like an ID already
+        if(/^[A-Za-z0-9_-]{6,}$/.test(url)) return url;
+    } catch(e){}
+    return "";
+}
+function buildShareLink(from, to, number, ytID, autoplay){
+    const base = window.location.href.split('?')[0];
+    const params = new URLSearchParams();
+    params.set('from', from);
+    params.set('to', to);
+    if(number) params.set('num', number);
+    if(ytID) params.set('yt', ytID);
+    params.set('autoplay', autoplay ? '1' : '0');
+    return `${base}?${params.toString()}`;
+}
+
+/* -------------------------
+   Message generator
+   ------------------------- */
+function generateFriendMessage(sender, receiver){
+    const phrases = [
+        `${receiver}, you bring light into ordinary days — thank you for being you.`,
+        `Hey ${receiver}, I always appreciate your laugh and how you lift everyone's mood.`,
+        `${receiver}, your kindness matters. I’m grateful to call you a friend.`,
+        `Every adventure with you is a memory I keep smiling about, ${receiver}.`,
+        `You have this calm energy that makes hard days easier — thank you, ${receiver}.`,
+        `${receiver}, you’re someone I can always count on. That means the world.`,
+        `Just a note to say: thank you for listening, for laughing, and for being amazing, ${receiver}.`,
+        `When I think of good friends, your name is at the top, ${receiver}.`
+    ];
+    const targetWords = 80;
+    let result = `Dear ${receiver},\n\n`;
+    let words = 0;
+    while(words < targetWords){
+        const p = phrases[Math.floor(Math.random()*phrases.length)];
+        result += p + "\n\n";
+        words += p.split(/\s+/).length;
+    }
+    result += `Warmly,\n${sender}`;
+    return result;
+}
+
+/* -------------------------
+   UI wiring
+   ------------------------- */
+const senderEl = document.getElementById('senderName');
+const receiverEl = document.getElementById('receiverName');
+const numberEl = document.getElementById('whatsappNumber');
+const youtubeEl = document.getElementById('youtubeLink');
+const autoplaySelect = document.getElementById('autoplayChoice');
+
+const generateBtn = document.getElementById('generateBtn');
+const previewBtn = document.getElementById('previewBtn');
+const copyBtn = document.getElementById('copyBtn');
+const openLinkBtn = document.getElementById('openLinkBtn');
+const shareWhatsappBtn = document.getElementById('shareWhatsappBtn');
+
+const linkOutput = document.getElementById('linkOutput');
+const linkText = document.getElementById('linkText');
+
+const videoWrap = document.getElementById('videoWrap');
+const letterPanel = document.getElementById('letterPanel');
+const letterTitle = document.getElementById('letterTitle');
+const letterContent = document.getElementById('letterContent');
+
+const backBtn = document.getElementById('backBtn');
+const replyBtn = document.getElementById('replyBtn');
+
+function showGeneratedLink(url){
+    linkText.textContent = url;
+    linkOutput.style.display = 'block';
+}
+
+/* Generate link */
+generateBtn.addEventListener('click', ()=>{
+    const from = defaultOr(senderEl.value.trim(), 'Ebenezer');
+    const to = defaultOr(receiverEl.value.trim(), 'Grace');
+    const rawNumber = numberEl.value.trim();
+    const ytRaw = youtubeEl.value.trim();
+
+    if(!from || !to){
+        alert("Please provide at least sender and friend's name.");
+        return;
+    }
+
+    const normalized = normalizeWhatsAppNumber(rawNumber);
+    const ytID = extractYouTubeID(ytRaw);
+    const autoplay = autoplaySelect.value === '1';
+
+    const link = buildShareLink(
+        encodeURIComponent(from),
+        encodeURIComponent(to),
+        normalized ? encodeURIComponent(normalized) : '',
+        ytID ? encodeURIComponent(ytID) : '',
+        autoplay
+    );
+    showGeneratedLink(link);
+});
+
+/* Copy / open / share actions */
+document.addEventListener('click', (e)=>{
+    if(e.target.matches('#copyBtn')){
+        const txt = linkText.textContent;
+        if(!txt) return;
+        navigator.clipboard?.writeText(txt).then(()=> {
+            copyBtn.textContent = 'Copied ✓';
+            setTimeout(()=> copyBtn.textContent = 'Copy Link', 1400);
+        }).catch(()=> alert('Copy failed — select and copy manually.'));
+    }
+    if(e.target.matches('#openLinkBtn')){
+        const txt = linkText.textContent;
+        if(txt) window.open(txt, '_blank');
+    }
+    if(e.target.matches('#shareWhatsappBtn')){
+        const txt = linkText.textContent;
+        if(!txt) return alert('Generate a link first.');
+        const share = encodeURIComponent(`Hey! I made you a little message: ${txt}`);
+        window.open(`https://wa.me/?text=${share}`, '_blank');
+    }
+});
+
+/* Preview (local) */
+previewBtn.addEventListener('click', ()=>{
+    const from = defaultOr(senderEl.value.trim(), 'Ebenezer');
+    const to = defaultOr(receiverEl.value.trim(), 'Grace');
+    const rawNumber = numberEl.value.trim();
+    const ytRaw = youtubeEl.value.trim();
+    const autoplay = autoplaySelect.value === '1';
+
+    const normalized = normalizeWhatsAppNumber(rawNumber);
+    const ytID = extractYouTubeID(ytRaw);
+
+    showLetterPage(from, to, normalized, ytID, autoplay);
+});
+
+/* Back button */
+backBtn.addEventListener('click', ()=>{
+    // hide display and show link area
+    videoWrap.style.display = 'none';
+    videoWrap.innerHTML = '';
+    letterPanel.scrollTop = 0;
+    replyBtn.style.display = 'none';
+    linkOutput.style.display = linkText.textContent ? 'block' : 'none';
+});
+
+/* run on load */
+function readParamsAndMaybeShow(){
+    const params = new URLSearchParams(window.location.search);
+    const fromP = params.get('from');
+    const toP = params.get('to');
+    if(!fromP || !toP) return; // nothing to show
+    const num = params.get('num') || '';
+    const yt = params.get('yt') || '';
+    const autoplay = params.get('autoplay') === '1';
+
+    // decode values
+    let from, to, ytID;
+    try { from = decodeURIComponent(fromP); } catch(e){ from = fromP; }
+    try { to = decodeURIComponent(toP); } catch(e){ to = toP; }
+    try { ytID = decodeURIComponent(yt); } catch(e){ ytID = yt; }
+
+    showLetterPage(from, to, num || '', ytID || '', autoplay);
+}
+readParamsAndMaybeShow();
+
+/* Show letter page (used both for preview and for receiver) */
+function showLetterPage(from, to, number, ytID, autoplay){
+    // hide linkOutput
+    linkOutput.style.display = 'none';
+
+    // title and letter
+    letterTitle.textContent = `From — ${from} → ${to}`;
+    const letterText = generateFriendMessage(from, to);
+    letterContent.textContent = letterText;
+
+    // make letterPanel scrollable from top — ensure focus
+    letterPanel.scrollTop = 0;
+    letterPanel.focus();
+
+    // handle reply button
+    if(number){
+        const digits = number.replace(/\D+/g,'');
+        replyBtn.style.display = 'inline-block';
+        replyBtn.onclick = function(){
+            const replyMessage = encodeURIComponent(`Hi ${from}, I just read your message — thank you! 💫`);
+            window.open(`https://wa.me/${digits}?text=${replyMessage}`, '_blank');
+        };
+    } else {
+        replyBtn.style.display = 'none';
+        replyBtn.onclick = null;
+    }
+
+    // handle YouTube embedding
+    videoWrap.innerHTML = ''; // clear
+    if(ytID){
+        videoWrap.style.display = 'block';
+        const autoplayParam = autoplay ? '1' : '0';
+        const src = `https://www.youtube.com/embed/${encodeURIComponent(ytID)}?rel=0&modestbranding=1&playsinline=1&autoplay=${autoplayParam}`;
+        const iframe = document.createElement('iframe');
+        iframe.className = 'youtube';
+        iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+        iframe.setAttribute('allowfullscreen', '');
+        iframe.src = src;
+        iframe.style.minHeight = '220px';
+        videoWrap.appendChild(iframe);
+        if(autoplay){
+            try { iframe.focus(); } catch(e){}
+        }
+    } else {
+        videoWrap.style.display = 'none';
+    }
+}
+</script>
+</body>
+  </html>
